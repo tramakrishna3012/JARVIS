@@ -146,3 +146,11 @@ coverage/
 *.sqlite
 *.sqlite3
 .env*.local
+
+# Local debug output
+debug_*.py
+*_error*.json
+*_error_out.txt
+error*.json
+health_*.json
+

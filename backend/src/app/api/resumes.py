@@ -391,24 +391,24 @@ async def upload_resume(
 async def parse_pdf(content: bytes) -> dict:
     """Parse PDF content and extract text"""
     try:
-        import PyPDF2
+        from pypdf import PdfReader
         import io
         
-        reader = PyPDF2.PdfReader(io.BytesIO(content))
+        reader = PdfReader(io.BytesIO(content))
         text = ""
         for page in reader.pages:
-            text += page.extract_text() + "\n"
+            text += (page.extract_text() or "") + "\n"
         
         return extract_resume_data(text)
     except ImportError:
-        # Fallback if PyPDF2 not installed
+        # Fallback if pypdf not installed
         return {
             "personalInfo": {"fullName": ""},
             "summary": "",
             "experiences": [],
             "education": [],
             "skills": [],
-            "raw_text": "PDF parsing requires PyPDF2."
+            "raw_text": "PDF parsing requires pypdf."
         }
     except Exception as e:
         print(f"PDF parse error: {e}")

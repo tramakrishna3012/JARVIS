@@ -4,9 +4,13 @@ Application Configuration
 
 from typing import List, Any
 import json
-from pydantic import field_validator
+import logging
+import secrets
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings
 from functools import lru_cache
+
+_PLACEHOLDER_JWT_SECRET = "your-super-secret-jwt-key-change-in-production"
 
 
 class Settings(BaseSettings):
@@ -23,7 +27,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379"
     
     # Security
-    JWT_SECRET: str = "your-super-secret-jwt-key-change-in-production"
+    JWT_SECRET: str = _PLACEHOLDER_JWT_SECRET
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -83,6 +87,18 @@ class Settings(BaseSettings):
         
         # Absolute fallback to prevent crash
         return ["*"]
+
+    @model_validator(mode="after")
+    def ensure_jwt_secret(self) -> "Settings":
+        # Never sign tokens with the public placeholder secret: anyone could forge them.
+        # Without a configured secret, use a random per-process one (tokens reset on restart).
+        if self.JWT_SECRET == _PLACEHOLDER_JWT_SECRET or len(self.JWT_SECRET) < 32:
+            logging.getLogger(__name__).warning(
+                "JWT_SECRET is missing or too short; using a random per-process secret. "
+                "Set JWT_SECRET (32+ chars) in the environment so sessions survive restarts."
+            )
+            self.JWT_SECRET = secrets.token_urlsafe(48)
+        return self
 
     class Config:
         env_file = ".env"

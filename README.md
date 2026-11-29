@@ -2,13 +2,26 @@
 
 An end-to-end AI-powered automated job application platform that autonomously discovers jobs, generates tailored resumes, applies to positions, manages referrals, and handles email communications.
 
+[![CI](https://github.com/tramakrishna3012/JARVIS/actions/workflows/ci.yml/badge.svg)](https://github.com/tramakrishna3012/JARVIS/actions/workflows/ci.yml)
+
+**Live demo:** [jarvis-nine-rose.vercel.app](https://jarvis-nine-rose.vercel.app) (frontend on Vercel) · API docs: [jarvis-b30w.onrender.com/docs](https://jarvis-b30w.onrender.com/docs) (free Render instance; the first request after idle can take ~50 s)
+
 ## 🏗️ Architecture
 
-- **Frontend**: Next.js 14 (TypeScript) - Vercel optimized
-- **Backend**: FastAPI (Python 3.11) - Serverless functions
-- **Database**: PostgreSQL (Vercel Postgres)
-- **Cache**: Redis (Upstash)
-- **AI/LLM**: OpenAI GPT-4
+A Next.js frontend talks to a FastAPI REST API over JWT-authenticated HTTPS; the API stores users, jobs, resumes and applications in PostgreSQL and calls Google Gemini to tailor resumes and draft emails.
+
+- **Frontend**: Next.js 15 + React 19 (TypeScript), TanStack Query, Tailwind — deployed on Vercel
+- **Backend**: FastAPI (Python 3.12), SQLAlchemy 2 (async) + asyncpg — Docker image deployed on Render
+- **Database**: PostgreSQL
+- **Cache**: Redis (optional)
+- **AI/LLM**: Google Gemini (`google-generativeai`)
+- **Auth**: JWT access/refresh tokens (PyJWT), bcrypt password hashing
+
+### Highlights
+
+- 50+ REST endpoints across auth, profiles, jobs, resumes, applications, referrals and email
+- Resume parsing (pypdf) and generation (ReportLab, python-docx)
+- CI on every push: backend pytest + frontend production build
 
 ## 📁 Project Structure
 
@@ -40,7 +53,7 @@ cd backend
 python -m venv venv
 venv\Scripts\activate  # Windows
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+PYTHONPATH=src uvicorn app.server:app --reload   # PowerShell: $env:PYTHONPATH='src'; uvicorn app.server:app --reload
 ```
 
 ### Frontend
@@ -58,8 +71,8 @@ Create `.env` files in both `backend/` and `frontend/`:
 ```
 DATABASE_URL=postgresql://...
 REDIS_URL=redis://...
-OPENAI_API_KEY=sk-...
-JWT_SECRET=your-secret-key
+GEMINI_API_KEY=your-gemini-api-key
+JWT_SECRET=generate-32+-random-chars   # e.g. openssl rand -hex 32
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email
