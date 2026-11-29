@@ -14,7 +14,7 @@ greenlet==3.0.3
 # Authentication
 PyJWT==2.15.1
 passlib[bcrypt]==1.7.4
-bcrypt==4.1.2
+bcrypt==5.0.0
 
 # Validation & Serialization
 pydantic==2.14.4
